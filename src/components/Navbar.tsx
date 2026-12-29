@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -27,9 +28,44 @@ const navLinks = [
   },
 ];
 
-export default function Navbar() {
-  const pathname = usePathname();
+function NavLinksList({ pathname }: { pathname: string | null }) {
+  return (
+    <nav
+      aria-label="Main navigation"
+      className="flex items-center gap-1 sm:gap-2"
+    >
+      {navLinks.map(({ href, label, icon: Icon }) => {
+        const isActive =
+          pathname !== null &&
+          (href === "/"
+            ? pathname === "/"
+            : pathname === href || pathname.startsWith(`${href}/`));
 
+        return (
+          <Link
+            key={href}
+            href={href}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+              isActive
+                ? "bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-200"
+                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            }`}
+          >
+            <Icon className="h-4 w-4 shrink-0" />
+            <span>{label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function ActiveNavLinks() {
+  const pathname = usePathname();
+  return <NavLinksList pathname={pathname} />;
+}
+
+export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
@@ -50,29 +86,9 @@ export default function Navbar() {
           </div>
         </Link>
 
-        <nav aria-label="Main navigation" className="flex items-center gap-1 sm:gap-2">
-          {navLinks.map(({ href, label, icon: Icon }) => {
-            const isActive =
-              href === "/"
-                ? pathname === "/"
-                : pathname === href || pathname.startsWith(`${href}/`);
-
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  isActive
-                    ? "bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-200"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+        <Suspense fallback={<NavLinksList pathname={null} />}>
+          <ActiveNavLinks />
+        </Suspense>
       </div>
     </header>
   );
